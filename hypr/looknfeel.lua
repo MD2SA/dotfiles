@@ -1,16 +1,31 @@
 -- Change the default Omarchy look'n'feel.
 -- Migrated from looknfeel.conf (Omarchy Quattro)
 
+local border_color = "rgb(282828)"
+local active_border_color = "rgb(5a5a5a)"
+
 hl.config({
   general = {
-    gaps_in = 3,
-    gaps_out = 3,
+    gaps_in = 1,
+    gaps_out = 1,
     border_size = 1,
     layout = "dwindle",
+
+    col = {
+      active_border = active_border_color,
+      inactive_border = border_color,
+    },
   },
 
   decoration = {
-    rounding = 8,
+    rounding = 0,
+  },
+
+  group = {
+    col = {
+      border_active = border_color,
+      border_inactive = border_color,
+    },
   },
 
   dwindle = {
