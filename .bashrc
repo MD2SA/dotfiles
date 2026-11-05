@@ -30,9 +30,6 @@ export GNUPGHOME="$HOME/.local/share/gnupg"
 export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
 export WGETRC="$XDG_CONFIG_HOME/wget/wgetrc"
 
-# Key shortcuts
-bind -x '"\C-@f": tmux-sessionizer'
-
 # Alias
 alias clip="wl-copy"
 alias vim="nvim"
@@ -64,7 +61,3 @@ alias j!=jbang
 export PATH="$HOME/.jbang/bin:$PATH"
 
 alias nh='HISTFILE=/dev/null'
-
-
-# go
-export PATH="$(go env GOPATH)/bin:$PATH"

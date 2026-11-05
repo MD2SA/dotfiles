@@ -36,7 +36,7 @@ bash ~/.config/dotfiles/startup/cleanup.sh
 | `omarchy/` | Omarchy shell, plugins, hooks, extensions |
 | `opencode/` | OpenCode config + local English speech-to-text |
 | `themes/manas/` | Theme (colors, foot, hyprlock, shell, wallpapers) |
-| `foot/`, `btop/`, `tmux/`, `tmux-sessionizer/` | App configs |
+| `foot/`, `btop/` | App configs |
 | `.githooks/` | Pre-commit secret guard |
 
 ### How linking works
