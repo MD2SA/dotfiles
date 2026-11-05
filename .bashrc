@@ -29,6 +29,12 @@ export XCOMPOSEFILE="$XDG_CONFIG_HOME"/X11/xcompose
 export GNUPGHOME="$HOME/.local/share/gnupg"
 export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
 export WGETRC="$XDG_CONFIG_HOME/wget/wgetrc"
+export CARGO_HOME="$XDG_DATA_HOME/cargo"
+export PUB_CACHE="$XDG_DATA_HOME/pub-cache"
+export MAVEN_USER_HOME="$XDG_DATA_HOME/maven"
+export PM2_HOME="$XDG_STATE_HOME/pm2"
+export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
+export HISTFILE="$XDG_STATE_HOME/bash/history"
 
 # Alias
 alias clip="wl-copy"
@@ -41,12 +47,6 @@ cpp() {
 
     g++ -std=gnu++20 -O2 -Wall "$file" -o "$out" && "$out"
 }
-
-## For pisid
-alias mazeup="docker compose -f \"$HOME/Documents/iscte/pisid/mazerun/docker-compose.yml\" up"
-alias mazed="docker compose -f \"$HOME/Documents/iscte/pisid/mazerun/docker-compose.yml\" down"
-alias mazerun="wine \"$HOME/Documents/iscte/pisid/mazerun/server/mazerun.exe\" 25 --flagMessage 1 --delay 2 --broker broker.hivemq.com --portbroker 1883"
-##
 
 # pnpm
 export PNPM_HOME="$HOME/.local/share/pnpm"

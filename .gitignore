@@ -26,6 +26,7 @@ dotfiles.local/
 **/.nobackup
 
 # --- Runtime state ---
+npm/config/
 omarchy/screen-time/history.json
 omarchy/calendar-sync.json
 omarchy/themed/
