@@ -53,7 +53,6 @@ application/x-extension-xht=zen.desktop
 x-scheme-handler/discord-831593107883032657=Discord.desktop
 inode/directory=org.gnome.Nautilus.desktop
 application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop
-x-scheme-handler/t3code=com.t3tools.T3Code.desktop
 
 [Added Associations]
 image/png=imv.desktop;
@@ -61,4 +60,3 @@ application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoff
 x-scheme-handler/http=zen.desktop;
 x-scheme-handler/https=zen.desktop;
 x-scheme-handler/chrome=zen.desktop;
-x-scheme-handler/t3code=com.t3tools.T3Code.desktop;
