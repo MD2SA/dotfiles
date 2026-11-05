@@ -34,6 +34,7 @@ export PUB_CACHE="$XDG_DATA_HOME/pub-cache"
 export MAVEN_USER_HOME="$XDG_DATA_HOME/maven"
 export PM2_HOME="$XDG_STATE_HOME/pm2"
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
+export T3CODE_HOME="$XDG_DATA_HOME/t3code"
 export HISTFILE="$XDG_STATE_HOME/bash/history"
 
 # Alias
