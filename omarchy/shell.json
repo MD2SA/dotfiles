@@ -4,10 +4,8 @@
     "layout": {
       "center": [
         {
-          "id": "manas.indicators"
-        },
-        {
-          "id": "manas.lid-keep-awake"
+          "id": "manas.indicators",
+          "mode": "active"
         },
         {
           "id": "omarchy.system-update"
@@ -49,6 +47,10 @@
         },
         {
           "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "manas.indicators",
+          "mode": "tray"
         }
       ],
       "tray": [

@@ -8,14 +8,22 @@ BarWidget {
   id: root
   moduleName: "omarchy.indicators"
 
-  readonly property var defaultIndicatorEntries: [ "PasswordlessSudo", "ScreenRecording", "RemoteSession", "Reminder", "NightLight", "Dnd", "StayAwake" ]
+  readonly property var defaultIndicatorEntries: [ "ScreenRecording", "RemoteSession", "NightLight", "Dnd", "StayAwake", "LidKeepAwake" ]
   readonly property var indicatorEntries: indicatorEntriesFromSettings(settings)
   property var activeIndicatorIds: []
   property var indicatorActiveStates: ({})
-  property bool indicatorAreaHovered: false
-  property bool indicatorItemHovered: false
+  property string ipcTarget: "omarchy.indicators"
+  property var service: null
+  property bool stateReporter: false
+  readonly property string indicatorSlice: {
+    var value = String(setting("slice", "all"))
+    return value === "active" || value === "inactive" ? value : "all"
+  }
+  readonly property bool showActiveSlice: indicatorSlice !== "inactive"
+  readonly property bool showInactiveSlice: indicatorSlice !== "active"
   readonly property bool alwaysShowIndicators: setting("alwaysShow", false) === true
-  readonly property bool revealInactiveIndicators: alwaysShowIndicators || indicatorAreaHovered || indicatorItemHovered || (bar && bar.centerSectionRevealHeld === true && bar.centerHoverRevealSuppressed !== true)
+  readonly property bool revealInactiveIndicators: indicatorSlice === "inactive"
+    || (showInactiveSlice && alwaysShowIndicators)
   readonly property bool ipcOwner: {
     var window = root.QsWindow.window
     var screen = window ? window.screen : null
@@ -85,21 +93,6 @@ BarWidget {
     return result
   }
 
-  function setIndicatorAreaHovered(hovered) {
-    indicatorAreaHovered = hovered
-    if (hovered) indicatorHideTimer.stop()
-    else indicatorHideTimer.restart()
-  }
-
-  function setIndicatorItemHovered(hovered) {
-    if (hovered) {
-      indicatorItemHovered = true
-      indicatorHideTimer.stop()
-    } else {
-      indicatorHideTimer.restart()
-    }
-  }
-
   function hasIndicatorId(id) {
     for (var i = 0; i < indicatorEntries.length; i++) {
       if (entryId(indicatorEntries[i]) === id) return true
@@ -139,6 +132,11 @@ BarWidget {
       if (ids.indexOf(id) === -1 && hasIndicatorId(id) && states[id] === true) ids.push(id)
     }
 
+    for (var j = 0; j < indicatorEntries.length; j++) {
+      var entryIdValue = entryId(indicatorEntries[j])
+      if (ids.indexOf(entryIdValue) === -1 && states[entryIdValue] === true) ids.push(entryIdValue)
+    }
+
     return ids
   }
 
@@ -160,6 +158,20 @@ BarWidget {
     var id = entryId(entry)
     if (id === "") return
 
+    if (root.service && typeof root.service.setIndicatorActive === "function") {
+      root.service.setIndicatorActive(id, active)
+      syncStateSnapshot()
+      return
+    }
+
+    // Probes run on every refresh, so most calls repeat what we already know.
+    // Only a real transition needs to move the icon and wake the other side.
+    var wasActive = indicatorActiveStates[id] === true
+    if (wasActive === (active === true)) {
+      syncActiveIndicatorOrder()
+      return
+    }
+
     var states = copyActiveStates()
     if (active) states[id] = true
     else delete states[id]
@@ -175,11 +187,34 @@ BarWidget {
     }
     activeIndicatorIds = ids
     syncActiveIndicatorModel()
+
   }
 
   function syncActiveIndicatorOrder() {
     activeIndicatorIds = orderedActiveIds(indicatorActiveStates, activeIndicatorIds)
     syncActiveIndicatorModel()
+  }
+
+  function syncStateSnapshot() {
+    if (root.service && root.service.activeStates) {
+      var states = {}
+      for (var id in root.service.activeStates)
+        states[id] = root.service.activeStates[id] === true
+      indicatorActiveStates = states
+    }
+    syncActiveIndicatorOrder()
+  }
+
+  function hasSharedState(id) {
+    return root.service && typeof root.service.hasState === "function"
+      ? root.service.hasState(id)
+      : Object.prototype.hasOwnProperty.call(indicatorActiveStates, id)
+  }
+
+  function sharedState(id) {
+    return root.service && typeof root.service.isActive === "function"
+      ? root.service.isActive(id)
+      : indicatorActiveStates[id] === true
   }
 
   function syncInactiveIndicatorModel() {
@@ -198,6 +233,13 @@ BarWidget {
 
   function refresh() { root.refreshRequested() }
 
+  function refreshAll() {
+    if (root.service && typeof root.service.refreshAll === "function")
+      root.service.refreshAll()
+    else
+      root.broadcast("refresh")
+  }
+
   onIndicatorEntriesChanged: {
     syncActiveIndicatorOrder()
     syncInactiveIndicatorModel()
@@ -212,20 +254,20 @@ BarWidget {
   implicitHeight: orientationLoader.item ? orientationLoader.item.implicitHeight : 0
 
   ShellIpc {
-    target: "omarchy.indicators"
-    enabled: root.ipcOwner
+    target: root.ipcTarget
+    enabled: root.ipcTarget !== "" && root.ipcOwner
 
     function refresh(): void {
-      root.broadcast("refresh")
+      root.refreshAll()
     }
   }
 
-  Timer {
-    id: indicatorHideTimer
-    interval: 600
-    onTriggered: {
-      if (!root.indicatorAreaHovered)
-        root.indicatorItemHovered = false
+  Connections {
+    target: root.service
+    ignoreUnknownSignals: true
+    function onActiveStatesChanged() { root.syncStateSnapshot() }
+    function onRefreshRequested() {
+      if (root.stateReporter) root.refresh()
     }
   }
 
@@ -249,19 +291,15 @@ BarWidget {
     id: horizontalIndicatorsTree
 
     Item {
-      implicitWidth: activeHorizontalBlock.implicitWidth + inactiveHorizontalArea.implicitWidth
-      implicitHeight: Math.max(activeHorizontalBlock.implicitHeight, inactiveHorizontalArea.implicitHeight)
+      implicitWidth: (root.showActiveSlice ? activeHorizontalBlock.implicitWidth : 0) + inactiveHorizontalArea.implicitWidth
+      implicitHeight: Math.max(root.showActiveSlice ? activeHorizontalBlock.implicitHeight : 0, inactiveHorizontalArea.implicitHeight)
       width: implicitWidth
       height: implicitHeight
-
-      HoverHandler {
-        onHoveredChanged: root.setIndicatorAreaHovered(hovered)
-      }
 
       Item {
         id: inactiveHorizontalArea
 
-        x: root.fixedAtStart ? activeHorizontalBlock.width : 0
+        x: root.showActiveSlice ? (root.fixedAtStart ? activeHorizontalBlock.width : 0) : 0
         implicitWidth: root.revealInactiveIndicators ? inactiveHorizontalBlock.implicitWidth : 0
         implicitHeight: Math.max(inactiveHorizontalBlock.implicitHeight, root.barSize)
         width: implicitWidth
@@ -275,21 +313,18 @@ BarWidget {
           indicatorModel: inactiveIndicatorModel
           indicatorBlock: "inactive"
           horizontal: true
-          reportActiveState: !root.vertical
-        }
-
-        HoverHandler {
-          onHoveredChanged: root.setIndicatorAreaHovered(hovered)
+          reportActiveState: root.stateReporter
         }
       }
 
       ActiveIndicatorBlock {
         id: activeHorizontalBlock
-        x: root.fixedAtStart ? 0 : inactiveHorizontalArea.width
+        visible: root.showActiveSlice
+        x: root.showActiveSlice ? (root.fixedAtStart ? 0 : inactiveHorizontalArea.width) : 0
         indicatorsModule: root
         indicatorModel: activeIndicatorModel
         horizontal: true
-        reportActiveState: !root.vertical
+        reportActiveState: false
       }
     }
   }
@@ -298,19 +333,15 @@ BarWidget {
     id: verticalIndicatorsTree
 
     Item {
-      implicitWidth: Math.max(activeVerticalBlock.implicitWidth, inactiveVerticalArea.implicitWidth)
-      implicitHeight: activeVerticalBlock.implicitHeight + inactiveVerticalArea.implicitHeight
+      implicitWidth: Math.max(root.showActiveSlice ? activeVerticalBlock.implicitWidth : 0, inactiveVerticalArea.implicitWidth)
+      implicitHeight: (root.showActiveSlice ? activeVerticalBlock.implicitHeight : 0) + inactiveVerticalArea.implicitHeight
       width: implicitWidth
       height: implicitHeight
-
-      HoverHandler {
-        onHoveredChanged: root.setIndicatorAreaHovered(hovered)
-      }
 
       Item {
         id: inactiveVerticalArea
 
-        y: root.fixedAtStart ? activeVerticalBlock.height : 0
+        y: root.showActiveSlice ? (root.fixedAtStart ? activeVerticalBlock.height : 0) : 0
         implicitWidth: Math.max(inactiveVerticalBlock.implicitWidth, root.barSize)
         implicitHeight: root.revealInactiveIndicators ? inactiveVerticalBlock.implicitHeight : 0
         width: implicitWidth
@@ -324,27 +355,20 @@ BarWidget {
           indicatorModel: inactiveIndicatorModel
           indicatorBlock: "inactive"
           horizontal: false
-          reportActiveState: root.vertical
-        }
-
-        HoverHandler {
-          onHoveredChanged: root.setIndicatorAreaHovered(hovered)
+          reportActiveState: root.stateReporter
         }
       }
 
       ActiveIndicatorBlock {
         id: activeVerticalBlock
-        y: root.fixedAtStart ? 0 : inactiveVerticalArea.height
+        visible: root.showActiveSlice
+        y: root.showActiveSlice ? (root.fixedAtStart ? 0 : inactiveVerticalArea.height) : 0
         indicatorsModule: root
         indicatorModel: activeIndicatorModel
         horizontal: false
-        reportActiveState: root.vertical
+        reportActiveState: false
       }
     }
-  }
-
-  HoverHandler {
-    onHoveredChanged: root.setIndicatorAreaHovered(hovered)
   }
 
   component ActiveIndicatorBlock: Item {
@@ -518,6 +542,12 @@ BarWidget {
       function onActiveChanged() { indicatorSlot.syncActiveState() }
     }
 
+    Connections {
+      target: indicatorSlot.indicatorsModule ? indicatorSlot.indicatorsModule.service : null
+      ignoreUnknownSignals: true
+      function onActiveStatesChanged() { indicatorSlot.injectProps() }
+    }
+
     function injectProps() {
       var target = indicatorSource.item
       if (!target) return
@@ -527,6 +557,9 @@ BarWidget {
       if ("indicatorBlock" in target) target.indicatorBlock = indicatorBlock
       if ("indicatorHost" in target) target.indicatorHost = root
       if ("activeOverride" in target) target.activeOverride = indicatorBlock === "active" ? true : null
+      if ("stateReporter" in target) target.stateReporter = reportActiveState
+      if ("activeOverride" in target && indicatorBlock !== "active" && root.hasSharedState(indicatorId))
+        target.activeOverride = root.sharedState(indicatorId)
     }
 
     function syncActiveState() {

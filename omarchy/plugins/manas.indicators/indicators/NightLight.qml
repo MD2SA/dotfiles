@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 BarIndicator {
@@ -9,30 +10,33 @@ BarIndicator {
   property bool nightlightEnabled: false
   property bool operationPending: false
   property bool previousEnabled: false
+  property bool stateReporter: false
 
   active: nightlightEnabled
   activeText: "󰔎"
   inactiveText: "󰔎"
   useActiveColor: true
-  activeColor: Color.accent
+  activeColor: Commons.Color.accent
   activeTooltipText: I18n.t("bar.dayLight")
   inactiveTooltipText: I18n.t("bar.nightLight")
 
   function refresh() {
-    if (!operationPending && !statusProbe.running) statusProbe.running = true
+    if (stateReporter && !operationPending && !statusProbe.running) statusProbe.running = true
   }
 
   function toggle() {
     if (actionProc.running) return
-    previousEnabled = nightlightEnabled
-    nightlightEnabled = !nightlightEnabled
+    previousEnabled = root.effectiveActive
+    nightlightEnabled = !previousEnabled
     operationPending = true
     if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
       root.indicatorHost.setIndicatorActive({ id: "NightLight" }, root.nightlightEnabled)
+    actionProc.command = ["omarchy-shell", "nightlight", root.nightlightEnabled ? "enable" : "disable"]
     actionProc.running = true
   }
 
   onBarChanged: refresh()
+  onStateReporterChanged: if (stateReporter) refresh()
   Component.onCompleted: refresh()
   onPressed: function() { root.toggle() }
 
@@ -53,7 +57,7 @@ BarIndicator {
 
   Process {
     id: actionProc
-    command: ["omarchy-shell", "nightlight", "toggle"]
+    command: []
     onExited: function(exitCode, exitStatus) {
       root.operationPending = false
       if (exitCode !== 0 || exitStatus !== 0) {
@@ -61,6 +65,8 @@ BarIndicator {
         if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
           root.indicatorHost.setIndicatorActive({ id: "NightLight" }, root.previousEnabled)
       }
+      if (root.indicatorHost && typeof root.indicatorHost.refreshAll === "function")
+        root.indicatorHost.refreshAll()
       refreshTimer.restart()
     }
   }
@@ -74,7 +80,7 @@ BarIndicator {
 
   Timer {
     interval: 3000
-    running: true
+    running: root.stateReporter
     repeat: true
     onTriggered: root.refresh()
   }

@@ -11,6 +11,7 @@ BarIndicator {
   property bool remoteActive: false
   property var peers: []
   property bool refreshPending: false
+  property bool stateReporter: false
 
   active: remoteActive
   activeText: "󰢹"
@@ -20,6 +21,7 @@ BarIndicator {
   revealWhenInactive: false
 
   function refresh() {
+    if (!root.stateReporter) return
     if (statusProbe.running) {
       refreshPending = true
       return
@@ -44,6 +46,7 @@ BarIndicator {
   }
 
   onBarChanged: refresh()
+  onStateReporterChanged: if (stateReporter) refresh()
   Component.onCompleted: refresh()
 
   Connections {
@@ -63,7 +66,7 @@ BarIndicator {
   Timer {
     interval: 2000
     repeat: true
-    running: root.remoteActive
+    running: root.stateReporter && root.remoteActive
     onTriggered: root.refresh()
   }
 

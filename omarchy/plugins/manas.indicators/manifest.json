@@ -4,16 +4,19 @@
   "name": "My Indicators",
   "version": "1.0.0",
   "author": "Omarchy",
-  "description": "Manual state indicators",
+  "description": "Active indicators in the center and inactive indicators in a tray",
   "kinds": [
-    "bar-widget"
+    "bar-widget",
+    "service"
   ],
+  "keepLoaded": true,
   "entryPoints": {
-    "barWidget": "Indicators.qml"
+    "barWidget": "Tray.qml",
+    "service": "Service.qml"
   },
   "barWidget": {
     "displayName": "My Indicators",
-    "description": "Manual state indicators",
+    "description": "Active indicators in the center and inactive indicators in a tray",
     "category": "Status",
     "allowMultiple": true,
     "schema": [
@@ -21,16 +24,11 @@
         "key": "items",
         "type": "multiselect",
         "label": "Indicators",
-        "description": "Choose which indicators this widget instance should show. Leave empty to show all indicators.",
+        "description": "Choose which indicators appear in the center and tray. Leave empty to show all.",
         "noSelectionText": "All indicators",
         "placeholderText": "Search indicators...",
         "emptyText": "No indicators",
         "options": [
-          {
-            "value": "PasswordlessSudo",
-            "label": "Passwordless sudo",
-            "description": "Warning while passwordless root access is enabled"
-          },
           {
             "value": "ScreenRecording",
             "label": "Screen recording",
@@ -40,11 +38,6 @@
             "value": "RemoteSession",
             "label": "Remote session",
             "description": "Warning while someone is connected through gliff"
-          },
-          {
-            "value": "Reminder",
-            "label": "Reminder",
-            "description": "Queued reminder status"
           },
           {
             "value": "NightLight",
@@ -60,15 +53,13 @@
             "value": "StayAwake",
             "label": "Stay awake",
             "description": "Idle lock and screensaver override"
+          },
+          {
+            "value": "LidKeepAwake",
+            "label": "Keep running when the lid is closed",
+            "description": "Keep the machine running when the lid is closed"
           }
         ]
-      },
-      {
-        "key": "alwaysShow",
-        "type": "boolean",
-        "label": "Always Show",
-        "description": "Show inactive indicators without waiting for hover.",
-        "defaultValue": false
       }
     ]
   },
