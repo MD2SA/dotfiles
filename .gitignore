@@ -31,3 +31,6 @@ omarchy/screen-time/history.json
 omarchy/calendar-sync.json
 omarchy/themed/
 btop/themes/
+
+# --- Runtime locks ---
+omarchy/defaults/*.lock

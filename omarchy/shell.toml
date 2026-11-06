@@ -1,2 +1,80 @@
 [font]
 base-size = 12
+
+[bar]
+background       = "menu.background"
+background-alpha = 1.0
+
+# Single source of truth for every Omarchy surface border. Change these two
+# lines and everything below follows.
+[palette]
+border       = "#282828"
+border-focus = "#5a5a5a"
+
+# Keep Omarchy's shared aliases in sync so themes that reference
+# hyprland.active-border inherit the palette too.
+[hyprland]
+active-border            = "palette.border"
+active-border-foreground = "palette.border"
+
+[popups]
+border       = "palette.border-focus"
+border-width = 1
+border-alpha = 1.0
+
+[tooltip]
+border       = "palette.border"
+border-width = 1
+border-alpha = 1.0
+
+[notifications]
+background       = "menu.background"
+background-alpha = 0.95
+border           = "palette.border"
+border-width     = 1
+border-alpha     = 1.0
+
+[menu]
+border                = "palette.border"
+border-width          = 1
+selected-border       = "palette.border-focus"
+selected-border-width = 1
+selected-border-alpha = 1.0
+
+[polkit]
+border       = "palette.border"
+border-width = 1
+border-alpha = 1.0
+
+[lock]
+border        = "palette.border"
+border-active = "palette.border-focus"
+border-width  = 1
+border-alpha  = 1.0
+
+[image-picker]
+selected-border         = "palette.border-focus"
+selected-border-alpha   = 1.0
+unselected-border       = "palette.border"
+unselected-border-alpha = 1.0
+
+# Controls cannot reference [palette] (the QML path that reads these tokens
+# only accepts literal colors), so the palette is repeated here.
+[controls]
+normal-border             = "#282828"
+normal-border-width       = 1
+normal-border-alpha       = 1.0
+hover-cursor-border       = "#5a5a5a"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 1.0
+focus-border              = "#5a5a5a"
+focus-border-width        = 1
+focus-border-alpha        = 1.0
+pressed-border            = "#5a5a5a"
+pressed-border-width      = 1
+pressed-border-alpha      = 1.0
+selected-border           = "#5a5a5a"
+selected-border-width     = 1
+selected-border-alpha     = 1.0
+disabled-border           = "#282828"
+disabled-border-alpha     = 0.25
