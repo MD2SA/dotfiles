@@ -86,22 +86,6 @@ for entry in "$DOTDIR"/*; do
             # Track config only: service.json and node_modules stay untracked.
             link "$entry/cli.json" "$HOME/.config/opencode/cli.json"
             link "$entry/opencode.json" "$HOME/.config/opencode/opencode.json"
-            voice_plugin="$HOME/.config/opencode/plugins/voice-dictation"
-            if [[ "$DRY_RUN" == 1 ]]; then
-                echo "  would copy: $entry/plugins/voice-dictation/* -> $voice_plugin/"
-            else
-                # OpenCode's plugin loader rejects symlinked plugin files, so the
-                # vendored plugin is copied instead of linked.
-                [[ -L "$voice_plugin" ]] && rm -f "$voice_plugin"
-                mkdir -p "$voice_plugin"
-                find "$voice_plugin" -maxdepth 1 -type l -delete
-                cp -f "$entry/plugins/voice-dictation"/* "$voice_plugin"/
-            fi
-            if [[ "$DRY_RUN" == 1 ]]; then
-                echo "  would run: opencode/setup.sh"
-            else
-                bash "$entry/setup.sh"
-            fi
             ;;
         uwsm-default)
             link "$entry" "$HOME/.config/uwsm/default"

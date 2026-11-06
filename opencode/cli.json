@@ -10,6 +10,9 @@
     "wrap": "word",
     "single": false
   },
+  "prompt": {
+    "paste": "full"
+  },
   "session": {
     "sidebar": "auto",
     "scrollbar": false,
