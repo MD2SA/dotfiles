@@ -38,6 +38,31 @@ hl.unbind("SUPER + CTRL + code:21")
 hl.unbind("SUPER + CTRL + SHIFT + code:20")
 hl.unbind("SUPER + CTRL + SHIFT + code:21")
 
+for workspace = 1, 10 do
+  local key = "code:" .. tostring(workspace + 9)
+  hl.unbind("SUPER + " .. key)
+  hl.unbind("SUPER + SHIFT + " .. key)
+  hl.unbind("SUPER + SHIFT + ALT + " .. key)
+  o.bind("SUPER + " .. key, "Switch to workspace " .. workspace, hl.dsp.focus({ workspace = tostring(workspace) }))
+  o.bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. workspace, hl.dsp.window.move({ workspace = tostring(workspace), follow = true }))
+  o.bind("SUPER + SHIFT + ALT + " .. key, "Move window silently to workspace " .. workspace, hl.dsp.window.move({ workspace = tostring(workspace), follow = false }))
+end
+
+local function workspaceStep(delta)
+  local dispatcher = function() o.shared_workspaces.step(delta) end
+  o.bind_expressions[dispatcher] = "o.shared_workspaces.step(" .. tostring(delta) .. ")"
+  return dispatcher
+end
+
+hl.unbind("SUPER + TAB")
+hl.unbind("SUPER + SHIFT + TAB")
+hl.unbind("SUPER + mouse_down")
+hl.unbind("SUPER + mouse_up")
+o.bind("SUPER + TAB", "Next workspace", workspaceStep(1))
+o.bind("SUPER + SHIFT + TAB", "Previous workspace", workspaceStep(-1))
+o.bind("SUPER + mouse_down", "Next workspace", workspaceStep(1))
+o.bind("SUPER + mouse_up", "Previous workspace", workspaceStep(-1))
+
 -- Unbind preinstalled app defaults (kept as webapps below)
 hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + D")
