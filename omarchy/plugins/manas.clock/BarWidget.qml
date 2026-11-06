@@ -31,6 +31,19 @@ BarWidget {
   readonly property string displayText: formatted(displayDate)
   readonly property var verticalLines: displayText.split("\n")
 
+  readonly property bool ipcOwner: {
+    var window = root.QsWindow.window
+    var screen = window ? window.screen : null
+    var screens = Quickshell.screens || []
+    if (!screen || screens.length === 0) return false
+    var firstName = String(screens[0].name || "")
+    for (var i = 1; i < screens.length; i++) {
+      var name = String(screens[i].name || "")
+      if (name < firstName) firstName = name
+    }
+    return String(screen.name || "") === firstName
+  }
+
   function refresh() {
     displayDate = new Date()
     if (panelLoader.item && panelLoader.item.refresh) panelLoader.item.refresh()
@@ -126,8 +139,9 @@ BarWidget {
     }
   }
 
-  IpcHandler {
+  ShellIpc {
     target: "omarchy.clock"
+    enabled: root.ipcOwner
 
     function refresh(): void { root.broadcast("refresh") }
     function cycleFormat(): void { root.cycleFormat() }

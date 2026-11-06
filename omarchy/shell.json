@@ -1,21 +1,20 @@
 {
   "bar": {
-    "centerAnchor": "manas.clock",
+    "background": "opaque",
     "layout": {
       "center": [
         {
-          "id": "omarchy.indicators"
+          "id": "manas.indicators"
         },
         {
           "id": "manas.lid-keep-awake"
         },
         {
           "id": "omarchy.system-update"
-        },
-        {
-          "id": "omarchy.keyboard-layout"
         }
       ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "id": "omarchy.menu"
@@ -29,10 +28,13 @@
           "id": "omarchy.tray"
         },
         {
-          "id": "manas.clock",
+          "id": "omarchy.keyboard-layout"
+        },
+        {
           "birthYear": 2005,
           "format": "dddd HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "manas.clock",
           "lifeExpectancy": 90,
           "verticalFormat": "HH\nmm"
         },
@@ -48,11 +50,21 @@
         {
           "id": "omarchy.bluetooth"
         }
+      ],
+      "tray": [
+        {
+          "id": "superwhisper.panel"
+        }
       ]
     },
-    "position": "right",
-    "transparent": false
+    "position": "right"
   },
+  "cloneSourceRestores": [
+    "manas.notifications"
+  ],
+  "disabledPlugins": [
+    "omarchy.notifications"
+  ],
   "idle": {
     "lock": 300,
     "screensaver": 150
@@ -62,11 +74,5 @@
       "id": "manas.notifications"
     }
   ],
-  "version": 1,
-  "disabledPlugins": [
-    "omarchy.notifications"
-  ],
-  "cloneSourceRestores": [
-    "manas.notifications"
-  ]
+  "version": 1
 }
