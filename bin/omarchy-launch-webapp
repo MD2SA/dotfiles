@@ -1,21 +1,46 @@
 #!/usr/bin/env bash
 
-browser=$(xdg-settings get default-web-browser)
+# Resolve the browser the same way the rest of Omarchy does.
+# `xdg-settings get default-web-browser` reports omarchy-browser.desktop here
+# (the handler wrapper), which hides the real browser and used to send this
+# script down the "chromium.desktop" fallback even though no chromium exists.
+browser=$(omarchy-cmd-default-browser 2>/dev/null)
+[[ -n $browser ]] || browser=$(xdg-settings get default-web-browser)
 
-# Must have profile called "compact"
-if [[ "$browser" == zen.desktop ]] || [[ "$browser" == *"zen"* ]]; then
-    exec setsid uwsm-app -- /usr/bin/zen-browser --new-window -P compact "${@}"
-    # Se quiser kiosk + compact direto nos links também, troque a linha acima por:
-    # exec setsid uwsm-app -- /opt/zen/zen -P compact --kiosk "${@}"
+# Locate the desktop entry and the command it launches.
+desktop_file=""
+for dir in "${XDG_DATA_HOME:-$HOME/.local/share}" "$HOME/.nix-profile/share" /usr/share; do
+  if [[ -r "$dir/applications/$browser" ]]; then
+    desktop_file="$dir/applications/$browser"
+    break
+  fi
+done
+
+if [[ -z $desktop_file ]]; then
+  echo "omarchy-launch-webapp: no desktop entry for '$browser'" >&2
+  exit 1
 fi
 
-# Para todos os outros navegadores (Chrome, Brave, Edge, etc.) → comportamento original
-case $browser in
-    google-chrome* | brave-browser* | microsoft-edge* | opera* | vivaldi* | helium*)
-        ;;
-    *) browser="chromium.desktop" ;;
-esac
+browser_exec=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$desktop_file" | head -1)
 
-exec setsid uwsm-app -- $(sed -n 's/^Exec=\([^ ]*\).*/\1/p' \
-    {~/.local,~/.nix-profile,/usr}/share/applications/$browser 2>/dev/null | head -1) \
-    --app="$1" "${@:2}"
+# Never hand uwsm-app an empty command: it would take the first "real" argument
+# (e.g. --app=https://...) as a binary path and fail with
+#   Path "--app=https:/..." does not exist!
+if [[ -z $browser_exec ]]; then
+  echo "omarchy-launch-webapp: '$desktop_file' has no Exec= line" >&2
+  exit 1
+fi
+
+# Zen is Firefox-based, so there is no --app=/--kiosk flag. Use the "compact"
+# profile when it exists so web apps open in their own profile.
+# Se quiser kiosk, troque --new-window por --kiosk.
+if [[ ${browser_exec##*/} == *zen* || $browser == *zen* ]]; then
+  profile_args=()
+  grep -qx 'Name=compact' "${XDG_CONFIG_HOME:-$HOME/.config}/zen/profiles.ini" 2>/dev/null &&
+    profile_args=(-P compact)
+
+  exec setsid uwsm-app -- "$browser_exec" --new-window "${profile_args[@]}" "$@"
+fi
+
+# Chromium-based browsers: real app window.
+exec setsid uwsm-app -- "$browser_exec" --app="$1" "${@:2}"
