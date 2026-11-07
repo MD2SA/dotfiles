@@ -16,6 +16,7 @@ BarIndicator {
   // A mug without a saucer, which drew a line under the cup.
   activeText: ""
   inactiveText: ""
+  interactive: !operationPending
   useActiveColor: true
   activeColor: Commons.Color.accent
   activeTooltipText: I18n.t("bar.allowIdleLock")
@@ -30,8 +31,6 @@ BarIndicator {
     previousStayAwake = root.effectiveActive
     stayAwake = !previousStayAwake
     operationPending = true
-    if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-      root.indicatorHost.setIndicatorActive({ id: "StayAwake" }, root.stayAwake)
     actionProc.command = ["omarchy-shell", "idle", root.stayAwake ? "disable" : "enable"]
     actionProc.running = true
   }
@@ -63,8 +62,6 @@ BarIndicator {
       root.operationPending = false
       if (exitCode !== 0 || exitStatus !== 0) {
         root.stayAwake = root.previousStayAwake
-        if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-          root.indicatorHost.setIndicatorActive({ id: "StayAwake" }, root.previousStayAwake)
       }
       if (root.indicatorHost && typeof root.indicatorHost.refreshAll === "function")
         root.indicatorHost.refreshAll()

@@ -17,6 +17,8 @@ Panel {
   readonly property bool trayMode: mode === "tray"
   readonly property var indicatorService: bar && bar.shell && typeof bar.shell.serviceFor === "function"
     ? bar.shell.serviceFor("manas.indicators") : null
+  property bool stateReporter: false
+  property string stateReporterToken: ""
   readonly property bool ipcOwner: {
     var window = root.QsWindow.window
     var screen = window ? window.screen : null
@@ -41,6 +43,29 @@ Panel {
     return result
   }
 
+  function claimStateReporter() {
+    if (!activeMode || !indicatorService || typeof indicatorService.claimStateReporter !== "function") {
+      releaseStateReporter()
+      return
+    }
+    if (stateReporterToken === "")
+      stateReporterToken = String(Date.now()) + ":" + String(Math.random())
+    stateReporter = indicatorService.claimStateReporter(stateReporterToken)
+  }
+
+  function releaseStateReporter() {
+    if (stateReporter && indicatorService && typeof indicatorService.releaseStateReporter === "function")
+      indicatorService.releaseStateReporter(stateReporterToken)
+    stateReporter = false
+    stateReporterToken = ""
+  }
+
+  onBarChanged: Qt.callLater(root.claimStateReporter)
+  onIndicatorServiceChanged: Qt.callLater(root.claimStateReporter)
+  onActiveModeChanged: Qt.callLater(root.claimStateReporter)
+  Component.onCompleted: Qt.callLater(root.claimStateReporter)
+  Component.onDestruction: root.releaseStateReporter()
+
   implicitWidth: activeMode
     ? (inlineIndicators.item ? inlineIndicators.item.implicitWidth : 0)
     : trayButton.implicitWidth
@@ -57,10 +82,17 @@ Panel {
       moduleName: root.moduleName
       settings: root.settingsForSlice("active")
       fixedEdge: root.fixedEdge
-      ipcTarget: root.ipcOwner ? "omarchy.indicators-active" : ""
+      ipcTarget: root.stateReporter ? "omarchy.indicators-active" : ""
       service: root.indicatorService
-      stateReporter: root.ipcOwner
+      stateReporter: root.stateReporter
     }
+  }
+
+  Timer {
+    interval: 500
+    repeat: true
+    running: root.activeMode && !root.stateReporter && !!root.indicatorService
+    onTriggered: root.claimStateReporter()
   }
 
   BarIconButton {

@@ -15,6 +15,7 @@ BarIndicator {
   active: nightlightEnabled
   activeText: "󰔎"
   inactiveText: "󰔎"
+  interactive: !operationPending
   useActiveColor: true
   activeColor: Commons.Color.accent
   activeTooltipText: I18n.t("bar.dayLight")
@@ -29,8 +30,6 @@ BarIndicator {
     previousEnabled = root.effectiveActive
     nightlightEnabled = !previousEnabled
     operationPending = true
-    if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-      root.indicatorHost.setIndicatorActive({ id: "NightLight" }, root.nightlightEnabled)
     actionProc.command = ["omarchy-shell", "nightlight", root.nightlightEnabled ? "enable" : "disable"]
     actionProc.running = true
   }
@@ -62,8 +61,6 @@ BarIndicator {
       root.operationPending = false
       if (exitCode !== 0 || exitStatus !== 0) {
         root.nightlightEnabled = root.previousEnabled
-        if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-          root.indicatorHost.setIndicatorActive({ id: "NightLight" }, root.previousEnabled)
       }
       if (root.indicatorHost && typeof root.indicatorHost.refreshAll === "function")
         root.indicatorHost.refreshAll()

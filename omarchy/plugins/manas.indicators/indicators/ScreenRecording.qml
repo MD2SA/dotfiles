@@ -49,9 +49,6 @@ BarIndicator {
     if (root.bar) {
       var wasRecording = root.effectiveActive
       if (wasRecording) {
-        root.recording = false
-        if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-          root.indicatorHost.setIndicatorActive({ id: "ScreenRecording" }, false)
         root.bar.run("omarchy-capture-screenrecording --stop-recording")
       } else {
         root.bar.run("omarchy-menu toggle trigger.capture.screenrecord")

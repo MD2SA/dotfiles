@@ -5,8 +5,25 @@ QtObject {
   id: root
 
   property var activeStates: ({})
+  property string stateReporterToken: ""
 
   signal refreshRequested()
+
+  function claimStateReporter(token) {
+    var candidate = String(token || "")
+    if (candidate === "") return false
+    if (stateReporterToken === "" || stateReporterToken === candidate) {
+      stateReporterToken = candidate
+      return true
+    }
+    return false
+  }
+
+  function releaseStateReporter(token) {
+    if (stateReporterToken !== String(token || "")) return
+    stateReporterToken = ""
+    refreshRequested()
+  }
 
   function hasState(id) {
     return Object.prototype.hasOwnProperty.call(activeStates, String(id || ""))

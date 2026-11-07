@@ -255,7 +255,7 @@ BarWidget {
 
   ShellIpc {
     target: root.ipcTarget
-    enabled: root.ipcTarget !== "" && root.ipcOwner
+    enabled: root.ipcTarget !== "" && root.stateReporter
 
     function refresh(): void {
       root.refreshAll()

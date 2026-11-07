@@ -35,6 +35,7 @@ BarIndicator {
   // Material Design Icons "sleep-off" (U+F04B3) — crossed-out Zzz, i.e. no sleep.
   activeText: "󰒳"
   inactiveText: "󰒳"
+  interactive: !togglePending
   useActiveColor: true
   activeColor: Commons.Color.accent
   activeTooltipText: "Keep running when the lid is closed: on"
@@ -52,8 +53,6 @@ BarIndicator {
     root.toggleFailed = false
     root.togglePending = true
     root.serviceActive = enabling
-    if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-      root.indicatorHost.setIndicatorActive({ id: "LidKeepAwake" }, enabling)
     serviceToggle.command = enabling
       ? ["systemctl", "--user", "enable", "--now", root.serviceName]
       : ["systemctl", "--user", "disable", "--now", root.serviceName]
@@ -88,8 +87,6 @@ BarIndicator {
       root.toggleFailed = exitCode !== 0 || exitStatus !== 0
       if (root.toggleFailed) {
         root.serviceActive = !root.serviceActive
-        if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-          root.indicatorHost.setIndicatorActive({ id: "LidKeepAwake" }, root.serviceActive)
       }
       if (root.indicatorHost && typeof root.indicatorHost.refreshAll === "function")
         root.indicatorHost.refreshAll()

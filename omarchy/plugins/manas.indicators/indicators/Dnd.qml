@@ -15,6 +15,7 @@ BarIndicator {
   active: doNotDisturb
   activeText: "󰂛"
   inactiveText: "󰂛"
+  interactive: !operationPending
   useActiveColor: true
   activeColor: Commons.Color.accent
   activeTooltipText: I18n.t("bar.allowNotifications")
@@ -37,8 +38,6 @@ BarIndicator {
     previousDnd = root.effectiveActive
     doNotDisturb = !previousDnd
     operationPending = true
-    if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-      root.indicatorHost.setIndicatorActive({ id: "Dnd" }, root.doNotDisturb)
     actionProc.command = ["omarchy-shell", "notifications", "setDnd", root.doNotDisturb ? "on" : "off"]
     actionProc.running = true
   }
@@ -61,8 +60,6 @@ BarIndicator {
       root.operationPending = false
       if (exitCode !== 0 || exitStatus !== 0) {
         root.doNotDisturb = root.previousDnd
-        if (root.indicatorHost && root.indicatorHost.setIndicatorActive)
-          root.indicatorHost.setIndicatorActive({ id: "Dnd" }, root.previousDnd)
       }
       if (root.indicatorHost && typeof root.indicatorHost.refreshAll === "function")
         root.indicatorHost.refreshAll()
