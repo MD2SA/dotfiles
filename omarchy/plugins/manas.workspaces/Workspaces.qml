@@ -9,13 +9,14 @@ BarWidget {
   id: root
   moduleName: "omarchy.workspaces"
 
-  readonly property var monitor: {
-    var window = root.QsWindow.window
-    var screen = window ? window.screen : null
-    return screen ? Hyprland.monitorFor(screen) : Hyprland.focusedMonitor
+  // Which workspace is active, as the monitor that has the focus sees it.
+  // Every bar reads the focused monitor instead of its own screen, so all
+  // monitors agree on the active workspace even when the pointer and keyboard
+  // are on another display.
+  readonly property int activeWorkspaceId: {
+    var monitor = Hyprland.focusedMonitor
+    return monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
   }
-
-  readonly property int activeWorkspaceId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
 
   function workspaceById(id) {
     var values = Hyprland.workspaces.values
