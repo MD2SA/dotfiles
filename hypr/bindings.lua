@@ -103,6 +103,12 @@ o.bind("SUPER + ALT + plus", "Expand window up", hl.dsp.window.resize({ x = 0, y
 o.bind("SUPER + R", "Toggle split", hl.dsp.layout("togglesplit"))
 
 -- ============================================================
+-- Cycle workspace layout
+-- ============================================================
+
+o.rebind("SUPER + ALT + L", "Cycle workspace layout back", "omarchy-hyprland-workspace-layout-toggle back")
+
+-- ============================================================
 -- Vim-style focus navigation (SUPER + H/L/K/J)
 -- ============================================================
 
