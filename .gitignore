@@ -20,12 +20,17 @@ id_*
 *secret*
 *credential*
 bin/git-filter-repo
+bin/agy
+bin/claude
+bin/gp-tui
+bin/python3.13
 
 # --- Local overrides / machine-specific ---
 dotfiles.local/
 **/.nobackup
 
 # --- Runtime state ---
+*.bak.*
 npm/config/
 omarchy/screen-time/history.json
 omarchy/calendar-sync.json
