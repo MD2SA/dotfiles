@@ -1,4 +1,46 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "autoupdate": false
+  "autoupdate": false,
+  "mcp": {
+    "servers": {
+      "kdenlive": {
+        "type": "local",
+        "command": [
+          "/home/manas/.local/share/mise/installs/uv/latest/.mise-bins/uvx",
+          "mcp-kdenlive"
+        ],
+        "environment": {
+          "QT_QPA_PLATFORMTHEME": "",
+          "QT_QPA_PLATFORM": "offscreen",
+          "KDENLIVE_MCP_ALLOWED_ROOTS": "/home/manas/Videos"
+        }
+      },
+      "supabase": {
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp?features=database,docs"
+      },
+      "github": {
+        "type": "local",
+        "command": [
+          "bash",
+          "-c",
+          "GITHUB_PERSONAL_ACCESS_TOKEN=\"$(gh auth token)\" GITHUB_TOOLSETS=\"context,repos,orgs,users\" exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS ghcr.io/github/github-mcp-server"
+        ],
+        "cwd": "~",
+        "pool": true
+      },
+      "cloudflare": {
+        "type": "remote",
+        "url": "https://mcp.cloudflare.com/mcp"
+      },
+      "vercel": {
+        "type": "remote",
+        "url": "https://mcp.vercel.com"
+      },
+      "resend": {
+        "type": "remote",
+        "url": "https://mcp.resend.com/mcp"
+      }
+    }
+  }
 }
