@@ -521,7 +521,14 @@ BarWidget {
       injectProps()
       syncActiveState()
     }
-    onReportActiveStateChanged: syncActiveState()
+    // The reporter is claimed asynchronously, after these slots are loaded, so
+    // reportActiveState can flip to true later. The child only starts polling
+    // and reporting once injectProps hands it the new stateReporter value;
+    // syncing alone would leave it silent and the active icons empty.
+    onReportActiveStateChanged: {
+      injectProps()
+      syncActiveState()
+    }
     onBarRefChanged: injectProps()
 
     Loader {
