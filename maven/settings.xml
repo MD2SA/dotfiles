@@ -1,3 +1,3 @@
 <settings>
-  <localRepository>/home/manas/.local/share/maven/repository</localRepository>
+  <localRepository>${user.home}/.local/share/maven/repository</localRepository>
 </settings>

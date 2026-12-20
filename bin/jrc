@@ -4,7 +4,7 @@
 # A simple, fast and beautiful tool to compile and run local Java projects
 # with support for external libraries and smart Main class selection.
 #
-# Author : MD2SA & grok.ai
+# Author : contributors
 # Version: 1.0
 # License: MIT
 # Dependencies: bash ≥4, java, javac

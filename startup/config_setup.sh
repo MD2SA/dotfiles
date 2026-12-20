@@ -102,10 +102,15 @@ done
 shopt -u dotglob nullglob
 
 # --- External repos -----------------------------------------------------------
+NVIM_REPO="${NVIM_REPO:-}"
 NVIMDIR="$HOME/.config/nvim"
 if [[ ! -d "$NVIMDIR/.git" ]]; then
-    echo "==> Cloning nvim config"
-    git clone "https://github.com/MD2SA/nvim" "$NVIMDIR"
+    if [[ -n "$NVIM_REPO" ]]; then
+        echo "==> Cloning nvim config"
+        git clone "$NVIM_REPO" "$NVIMDIR"
+    else
+        echo "==> Skipping nvim config (set NVIM_REPO to a git URL to clone one)"
+    fi
 else
     echo "==> Updating nvim config"
     git -C "$NVIMDIR" pull --ff-only || true

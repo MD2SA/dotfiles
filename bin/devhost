@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# devhost - faz manas.local resolver para o IP da LAN (avahi), sem tocar em /etc/hosts nem no hostname.
+# devhost - faz <hostname>.local resolver para o IP da LAN (avahi), sem tocar em /etc/hosts nem no hostname.
 #
 #   devhost         -> restringe avahi à interface da LAN e verifica a resolução
 #   devhost status  -> mostra o estado sem alterar nada

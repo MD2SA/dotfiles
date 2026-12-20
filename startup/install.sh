@@ -10,9 +10,13 @@
 set -euo pipefail
 
 DOTDIR="$HOME/.config/dotfiles"
-REPO_HTTPS="https://github.com/MD2SA/dotfiles"
+REPO_HTTPS="${DOTFILES_REPO_URL:-}"
 
 if [[ ! -d "$DOTDIR/.git" ]]; then
+    if [[ -z "$REPO_HTTPS" ]]; then
+        echo "error: $DOTDIR is not a git checkout. Clone the repo there first or set DOTFILES_REPO_URL." >&2
+        exit 1
+    fi
     echo "==> Cloning dotfiles"
     mkdir -p "$(dirname "$DOTDIR")"
     git clone "$REPO_HTTPS" "$DOTDIR"

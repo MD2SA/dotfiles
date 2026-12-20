@@ -61,3 +61,7 @@ alias j!=jbang
 export PATH="$HOME/.jbang/bin:$PATH"
 
 alias nh='HISTFILE=/dev/null'
+
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"

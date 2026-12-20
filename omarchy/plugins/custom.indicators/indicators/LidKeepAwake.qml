@@ -110,7 +110,7 @@ BarIndicator {
   }
 
   ShellIpc {
-    target: "manas.lid-keep-awake"
+    target: "custom.lid-keep-awake"
     enabled: root.ipcOwner && root.stateReporter
 
     function refresh(): void { root.refresh() }

@@ -4,7 +4,7 @@ Guidance for agents working in this repository.
 
 ## What this repo is
 
-Personal **Omarchy** dotfiles. It is a **public** GitHub repo, deployed by
+**Omarchy** dotfiles. It is meant to be a **public** repo, deployed by
 symlinking files into `~/.config`. There is no build system; changes are plain
 config/scripts.
 

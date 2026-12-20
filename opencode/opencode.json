@@ -6,13 +6,13 @@
       "kdenlive": {
         "type": "local",
         "command": [
-          "/home/manas/.local/share/mise/installs/uv/latest/.mise-bins/uvx",
+          "{env:HOME}/.local/share/mise/installs/uv/latest/.mise-bins/uvx",
           "mcp-kdenlive"
         ],
         "environment": {
           "QT_QPA_PLATFORMTHEME": "",
           "QT_QPA_PLATFORM": "offscreen",
-          "KDENLIVE_MCP_ALLOWED_ROOTS": "/home/manas/Videos"
+          "KDENLIVE_MCP_ALLOWED_ROOTS": "{env:HOME}/Videos"
         }
       },
       "supabase": {

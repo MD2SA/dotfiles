@@ -8,7 +8,7 @@ import qs.Ui
 // three-dot button; its popup lists inactive indicators for re-enabling them.
 Panel {
   id: root
-  moduleName: "manas.indicators"
+  moduleName: "custom.indicators"
   manageIpc: false
   property string fixedEdge: "center"
 
@@ -16,7 +16,7 @@ Panel {
   readonly property bool activeMode: mode === "active"
   readonly property bool trayMode: mode === "tray"
   readonly property var indicatorService: bar && bar.shell && typeof bar.shell.serviceFor === "function"
-    ? bar.shell.serviceFor("manas.indicators") : null
+    ? bar.shell.serviceFor("custom.indicators") : null
   property bool stateReporter: false
   property string stateReporterToken: ""
   readonly property bool ipcOwner: {
@@ -105,7 +105,7 @@ Panel {
   }
 
   ShellIpc {
-    target: "manas.indicators"
+    target: "custom.indicators"
     enabled: root.trayMode && root.ipcOwner
 
     function open(): void { root.open() }
