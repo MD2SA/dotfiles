@@ -1,12 +1,12 @@
 # Dotfiles
 
-Dotfiles and setup for a fresh **Omarchy** machine. Public repo —
+Personal dotfiles and setup for a fresh **Omarchy** machine. Public repo —
 **never commit secrets** (see [Security](#security)).
 
 ## Quick start (new machine)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/dotfiles ~/.config/dotfiles
+git clone https://github.com/MD2SA/dotfiles ~/.config/dotfiles
 bash ~/.config/dotfiles/startup/install.sh
 ```
 
@@ -18,9 +18,6 @@ bash ~/.config/dotfiles/startup/install.sh
 4. sets up SSH keys (interactive, prompts for GitHub),
 5. validates the `rclone` `drive:` remote,
 6. installs and enables the daily Google Drive backup timer.
-
-To have `config_setup.sh` clone an external Neovim config, export
-`NVIM_REPO=<git-url>` before running.
 
 Then run the interactive cleanup once (optional):
 
@@ -34,7 +31,7 @@ bash ~/.config/dotfiles/startup/cleanup.sh
 |---|---|
 | `startup/` | Installer and setup scripts (`install.sh`, `cleanup.sh`, `config_setup.sh`, `ssh_setup.sh`, `rclone_setup.sh`, `backup_setup.sh`) |
 | `backup/` | Google Drive backup script, systemd units and restore script |
-| `bin/` | Helper executables, linked to `~/.local/bin` |
+| `bin/` | Personal executables, linked to `~/.local/bin` |
 | `hypr/` | Hyprland behavior/layout config |
 | `omarchy/` | Omarchy shell, plugins, hooks, extensions |
 | `opencode/` | OpenCode config |
